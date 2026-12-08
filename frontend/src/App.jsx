@@ -4,6 +4,9 @@ function App() {
       <h1 className="text-4xl font-bold">
         ScholarSpace AI 
       </h1>
+      <h2 className="text-4xl font-bold">
+        AI Integrated learning platform for ktu students 
+      </h2>
     </div>
   );
 }
