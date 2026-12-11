@@ -8,14 +8,9 @@ app = FastAPI(
 
 @app.get("/")
 def root():
-    return {
-        "message": "Welcome to ScholarSpace AI"
-        }
+    return {"message": "Welcome to ScholarSpace AI"}
 
 
 @app.get("/health")
 def health():
-    return {
-        "status": "healthy",
-        "project": "scholarspaceai"
-        }
+    return {"status": "healthy", "project": "scholarspaceai"}
