@@ -12,3 +12,8 @@ class ResourceStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"
+
+
+class UserRole(StrEnum):
+    STUDENT = "student"
+    ADMIN = "admin"
