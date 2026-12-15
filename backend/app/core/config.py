@@ -11,6 +11,12 @@ class Settings(BaseSettings):
 
     MAX_UPLOAD_SIZE_MB: int = 20
 
+    AWS_ENDPOINT_URL_S3: str
+    AWS_ACCESS_KEY_ID: str
+    AWS_SECRET_ACCESS_KEY: str
+    AWS_REGION: str
+    STORAGE_BUCKET: str
+    
     model_config = SettingsConfigDict(extra="ignore")
 
 
