@@ -1,8 +1,3 @@
-
-       
-
-        
-           
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -31,13 +26,13 @@ function StudentLogin() {
   };
 
   return (
-    <div
-      className={`relative min-h-screen overflow-hidden px-5 py-10 transition-colors duration-300 ${
-        darkMode
-          ? "bg-[#080f20] text-white"
-          : "bg-slate-100 text-slate-900"
-      }`}
-    >
+  <div
+    className={`relative min-h-screen overflow-hidden px-5 py-10 ${
+      darkMode
+        ? "bg-[#080f20] text-white"
+        : "bg-slate-100 text-slate-900"
+    }`}
+  >
       {/* Background decoration */}
       <div className="pointer-events-none absolute -left-32 -top-32 h-80 w-80 rounded-full bg-blue-600/20 blur-[100px]" />
       <div className="pointer-events-none absolute -bottom-32 -right-32 h-80 w-80 rounded-full bg-indigo-500/20 blur-[100px]" />
@@ -201,6 +196,15 @@ function StudentLogin() {
               : "border-slate-200 text-slate-500"
           }`}>
             Your academic journey, all in one place.
+          </div>
+          <div className="mt-5 text-center text-sm">
+            New to ScholarSpace AI?{" "}
+            <Link
+              to="/student/register"
+              className="font-semibold text-blue-500 hover:text-blue-400"
+            >
+             Create an account
+            </Link>
           </div>
         </div>
 
