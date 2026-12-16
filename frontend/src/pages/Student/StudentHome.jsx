@@ -453,7 +453,8 @@ function StudentHome() {
             Student Portal →
           </Link>
 
-          <button
+          <Link
+            to="/admin/login"
             className={`rounded-lg border px-8 py-3.5 font-semibold ${
               darkMode
                 ? "border-slate-700 hover:bg-slate-900"
@@ -461,8 +462,8 @@ function StudentHome() {
             }`}
           >
             Admin Portal
-          </button>
-        </div>
+          </Link>
+            </div>
       </section>
 
       {/* Footer */}
