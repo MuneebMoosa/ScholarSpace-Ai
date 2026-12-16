@@ -1,0 +1,10 @@
+in current logic we are accessing/viewing file directly from the neon may be need to skip it becuase it only give 5 min accessing.
+
+.need to make a good architectural secision for object storing until the approve and reject time 
+
+However, storage URLs could become known through:
+- An uploader receiving their file URL after submission.
+- Admin preview requests visible in browser developer tools.
+- Accidentally exposing storage keys through an API response.
+- Shared links, application logs or cached responses.
+- A previously approved resource that is later rejected.
