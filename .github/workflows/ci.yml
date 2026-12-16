@@ -74,7 +74,7 @@ jobs:
         run: uv run --locked ruff check .
 
       - name: Verify FastAPI import
-        run: uv run --locked python -c "from app.main import app"
+        run: uv run --locked --env-file ../.env.ci python -c "from app.main import app"
 
   docker:
     name: Docker Build
