@@ -1,6 +1,6 @@
 import logging
 from hashlib import sha256
-
+from datetime import datetime, timezone
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import HTTPException, UploadFile
 from sqlalchemy import select
@@ -235,9 +235,13 @@ def get_resource_file(
     db: Session,
     resource_id: int,
     download: bool = False,
+    any_status: bool = False,
 ) -> ResourceFileResponse:
 
-    resource = get_resource(db, resource_id)
+    if any_status:
+        resource = db.get(Resource, resource_id)
+    else:
+        resource = get_resource(db, resource_id)
 
     if resource is None:
         raise HTTPException(
@@ -282,3 +286,81 @@ def get_resource_file(
         expires_in=expires_in,
         download=should_download,
     )
+def get_pending_resource(db: Session, resource_id: int) -> Resource:
+    resource = db.get(Resource, resource_id)
+
+    if resource is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Resource not found",
+        )
+
+    if resource.status != ResourceStatus.PENDING:
+        raise HTTPException(
+            status_code=409,
+            detail="Resource has already been reviewed",
+        )
+
+    return resource
+
+
+def save_review(db: Session, resource: Resource) -> Resource:
+    try:
+        db.commit()
+    except SQLAlchemyError as exc:
+        db.rollback()
+        logger.exception("Resource review commit failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save review",
+        ) from exc
+
+    db.refresh(resource)
+    return resource
+
+
+def approve_resource(
+    db: Session,
+    resource_id: int,
+    reviewer_id: int,
+) -> Resource:
+    resource = get_pending_resource(db, resource_id)
+
+    resource.status = ResourceStatus.APPROVED
+    resource.rejection_reason = None
+    resource.reviewed_by = reviewer_id
+    resource.reviewed_at = datetime.now(timezone.utc)
+
+    return save_review(db, resource)
+
+
+def reject_resource(
+    db: Session,
+    resource_id: int,
+    reviewer_id: int,
+    reason: str,
+) -> Resource:
+    reason = reason.strip()
+
+    if not reason:
+        raise HTTPException(
+            status_code=400,
+            detail="Rejection reason is required",
+        )
+
+    resource = get_pending_resource(db, resource_id)
+
+    resource.status = ResourceStatus.REJECTED
+    resource.rejection_reason = reason
+    resource.reviewed_by = reviewer_id
+    resource.reviewed_at = datetime.now(timezone.utc)
+
+    return save_review(db, resource)
+def get_pending_resources(db: Session) -> list[Resource]: ##admins review in upload order
+    stmt = (
+        select(Resource)
+        .where(Resource.status == ResourceStatus.PENDING)
+        .order_by(Resource.created_at.asc(), Resource.id.asc())
+    )
+
+    return list(db.scalars(stmt).all())
