@@ -12,6 +12,8 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.core.dependencies import get_current_user
+from app.models.user import User
 from app.models.enums import ResourceType
 from app.schemas.resource import (
     ResourceFileResponse,
@@ -64,12 +66,6 @@ def resource_details(
     return resource
 
 
-# TODO: Integrate with Shibin's authentication dependency.
-def require_uploader_id() -> int:
-    raise HTTPException(
-        status_code=503,
-        detail="Authentication integration pending",
-    )
 
 
 @router.post(
@@ -82,7 +78,7 @@ def upload_resource(
     subject_id: Annotated[int, Form()],
     resource_type: Annotated[ResourceType, Form()],
     file: Annotated[UploadFile, File()],
-    uploaded_by: Annotated[int, Depends(require_uploader_id)],
+    current_user: Annotated[User, Depends(get_current_user)],
     module_id: Annotated[int | None, Form()] = None,
     db: Session = DB_DEPENDENCY,
 ):
@@ -93,7 +89,7 @@ def upload_resource(
         module_id=module_id,
         resource_type=resource_type,
         file=file,
-        uploaded_by=uploaded_by,
+        uploaded_by=current_user.id,
     )
 
 @router.get(
