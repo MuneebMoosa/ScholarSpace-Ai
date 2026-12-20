@@ -11,10 +11,10 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
-from app.db.session import get_db
 from app.core.dependencies import get_current_user, require_admin
-from app.models.user import User
+from app.db.session import get_db
 from app.models.enums import ResourceType
+from app.models.user import User
 from app.schemas.resource import (
     ResourceFileResponse,
     ResourceRejectRequest,
@@ -53,6 +53,8 @@ def list_resources(
         module_id,
         resource_type,
     )
+
+
 @router.get(
     "/pending",
     response_model=list[ResourceReviewResponse],
@@ -62,6 +64,7 @@ def list_pending_resources(
     db: Session = DB_DEPENDENCY,
 ):
     return get_pending_resources(db)
+
 
 @router.get("/{resource_id}", response_model=ResourceResponse)
 def resource_details(
@@ -77,8 +80,6 @@ def resource_details(
         )
 
     return resource
-
-
 
 
 @router.post(
@@ -105,6 +106,7 @@ def upload_resource(
         uploaded_by=current_user.id,
     )
 
+
 @router.get(
     "/{resource_id}/file",
     response_model=ResourceFileResponse,
@@ -122,6 +124,8 @@ def resource_file(
         resource_id,
         download,
     )
+
+
 @router.post(
     "/{resource_id}/approve",
     response_model=ResourceReviewResponse,
@@ -145,6 +149,8 @@ def reject(
     db: Session = DB_DEPENDENCY,
 ):
     return reject_resource(db, resource_id, admin.id, body.reason)
+
+
 @router.get(
     "/{resource_id}/review-file",
     response_model=ResourceFileResponse,

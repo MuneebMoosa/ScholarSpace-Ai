@@ -72,16 +72,12 @@ def validate_file(
                 detail="Invalid text file",
             ) from exc
 
-        content_type = (
-            "text/csv" if extension == ".csv" else "text/plain"
-        )
+        content_type = "text/csv" if extension == ".csv" else "text/plain"
 
     else:
         kind = filetype.guess(content)
 
-        expected_extension = (
-            ".jpg" if extension == ".jpeg" else extension
-        )
+        expected_extension = ".jpg" if extension == ".jpeg" else extension
 
         if kind is None or f".{kind.extension}" != expected_extension:
             raise HTTPException(

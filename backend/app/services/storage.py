@@ -31,6 +31,7 @@ def delete_file(storage_key: str) -> None:
         Key=storage_key,
     )
 
+
 def generate_file_url(
     storage_key: str,
     expires_in: int = 300,

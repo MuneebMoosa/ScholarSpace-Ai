@@ -14,7 +14,5 @@ DB_DEPENDENCY = Depends(get_db)
 
 
 @router.get("", response_model=list[ModuleResponse])
-def list_modules(
-    subject_id: int,
-    db: Session = DB_DEPENDENCY):
-    return get_modules(db , subject_id)
+def list_modules(subject_id: int, db: Session = DB_DEPENDENCY):
+    return get_modules(db, subject_id)

@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     AWS_SECRET_ACCESS_KEY: str
     AWS_REGION: str
     STORAGE_BUCKET: str
-    
+
     model_config = SettingsConfigDict(extra="ignore")
 
 

@@ -5,10 +5,7 @@ from app.db.session import get_db
 from app.schemas.branch import BranchResponse
 from app.services.branch import get_branches
 
-router = APIRouter(
-  prefix= "/branches",
-  tags=["branches"]
-)
+router = APIRouter(prefix="/branches", tags=["branches"])
 
 DB_DEPENDENCY = Depends(get_db)
 
