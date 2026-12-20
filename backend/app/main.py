@@ -6,6 +6,7 @@ from app.routers.resource import router as resource_router
 from app.routers.scheme import router as scheme_router
 from app.routers.semester import router as semester_router
 from app.routers.subject import router as subject_router
+from app.routers.auth import router as auth_router
 
 app = FastAPI(
     title="ScholarSpace AI",
@@ -18,6 +19,7 @@ app.include_router(semester_router)
 app.include_router(subject_router)
 app.include_router(module_router)
 app.include_router(resource_router)
+app.include_router(auth_router)
 
 @app.get("/")
 def root():
