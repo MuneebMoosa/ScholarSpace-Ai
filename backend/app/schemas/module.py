@@ -8,4 +8,3 @@ class ModuleResponse(BaseModel):
     title: str | None
 
     model_config = ConfigDict(from_attributes=True)
-    

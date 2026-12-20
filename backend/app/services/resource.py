@@ -1,4 +1,5 @@
 import logging
+from datetime import UTC, datetime
 from hashlib import sha256
 
 from botocore.exceptions import BotoCoreError, ClientError
@@ -22,6 +23,7 @@ from app.services.storage import (
 
 logger = logging.getLogger(__name__)
 
+
 def get_resources(
     db: Session,
     subject_id: int,
@@ -35,14 +37,10 @@ def get_resources(
     )
 
     if module_id is not None:
-        stmt = stmt.where(
-            Resource.module_id == module_id
-        )
+        stmt = stmt.where(Resource.module_id == module_id)
 
     if resource_type is not None:
-        stmt = stmt.where(
-            Resource.resource_type == resource_type
-        )
+        stmt = stmt.where(Resource.resource_type == resource_type)
 
     stmt = stmt.order_by(
         Resource.created_at.desc(),
@@ -50,6 +48,7 @@ def get_resources(
     )
 
     return list(db.scalars(stmt).all())
+
 
 def get_resource(
     db: Session,
@@ -62,6 +61,7 @@ def get_resource(
     )
 
     return db.scalars(stmt).one_or_none()
+
 
 def validate_academic_mapping(
     db: Session,
@@ -92,6 +92,7 @@ def validate_academic_mapping(
                 detail="Module does not belong to the selected subject",
             )
 
+
 def check_duplicate(
     db: Session,
     file_hash: str,
@@ -107,10 +108,12 @@ def check_duplicate(
             Resource.subject_id == subject_id,
             Resource.module_id == module_id,
             Resource.resource_type == resource_type,
-            Resource.status.in_([
-                ResourceStatus.PENDING,
-                ResourceStatus.APPROVED,
-            ]),
+            Resource.status.in_(
+                [
+                    ResourceStatus.PENDING,
+                    ResourceStatus.APPROVED,
+                ]
+            ),
         )
         .limit(1)
     )
@@ -122,6 +125,7 @@ def check_duplicate(
             status_code=409,
             detail="This resource already exists",
         )
+
 
 def create_resource(
     db: Session,
@@ -141,9 +145,7 @@ def create_resource(
             detail="Invalid resource title",
         )
 
-    validate_academic_mapping(
-        db, subject_id, module_id
-    )
+    validate_academic_mapping(db, subject_id, module_id)
 
     filename, content, extension, content_type = validate_file(file)
 
@@ -163,18 +165,18 @@ def create_resource(
     )
 
     resource = Resource(
-      title=title,
-      subject_id=subject_id,
-      module_id=module_id,
-      resource_type=resource_type,
-      storage_key=storage_key,
-      file_name=filename,
-      content_type=content_type,
-      file_size=len(content),
-      file_hash=file_hash,
-      status=ResourceStatus.PENDING,
-      uploaded_by=uploaded_by,
-  )
+        title=title,
+        subject_id=subject_id,
+        module_id=module_id,
+        resource_type=resource_type,
+        storage_key=storage_key,
+        file_name=filename,
+        content_type=content_type,
+        file_size=len(content),
+        file_hash=file_hash,
+        status=ResourceStatus.PENDING,
+        uploaded_by=uploaded_by,
+    )
 
     try:
         db.add(resource)
@@ -191,7 +193,7 @@ def create_resource(
         ) from exc
 
     try:
-       upload_file(
+        upload_file(
             storage_key,
             content,
             content_type,
@@ -231,13 +233,18 @@ def create_resource(
 
     return resource
 
+
 def get_resource_file(
     db: Session,
     resource_id: int,
     download: bool = False,
+    any_status: bool = False,
 ) -> ResourceFileResponse:
 
-    resource = get_resource(db, resource_id)
+    if any_status:
+        resource = db.get(Resource, resource_id)
+    else:
+        resource = get_resource(db, resource_id)
 
     if resource is None:
         raise HTTPException(
@@ -253,9 +260,7 @@ def get_resource_file(
         "text/plain",
     }
 
-    should_download = (
-        download or resource.content_type not in viewable_types
-    )
+    should_download = download or resource.content_type not in viewable_types
 
     expires_in = 300 if should_download else 21600
 
@@ -282,3 +287,87 @@ def get_resource_file(
         expires_in=expires_in,
         download=should_download,
     )
+
+
+def get_pending_resource(db: Session, resource_id: int) -> Resource:
+    resource = db.get(Resource, resource_id)
+
+    if resource is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Resource not found",
+        )
+
+    if resource.status != ResourceStatus.PENDING:
+        raise HTTPException(
+            status_code=409,
+            detail="Resource has already been reviewed",
+        )
+
+    return resource
+
+
+def save_review(db: Session, resource: Resource) -> Resource:
+    try:
+        db.commit()
+    except SQLAlchemyError as exc:
+        db.rollback()
+        logger.exception("Resource review commit failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save review",
+        ) from exc
+
+    db.refresh(resource)
+    return resource
+
+
+def approve_resource(
+    db: Session,
+    resource_id: int,
+    reviewer_id: int,
+) -> Resource:
+    resource = get_pending_resource(db, resource_id)
+
+    resource.status = ResourceStatus.APPROVED
+    resource.rejection_reason = None
+    resource.reviewed_by = reviewer_id
+    resource.reviewed_at = datetime.now(UTC)
+
+    return save_review(db, resource)
+
+
+def reject_resource(
+    db: Session,
+    resource_id: int,
+    reviewer_id: int,
+    reason: str,
+) -> Resource:
+    reason = reason.strip()
+
+    if not reason:
+        raise HTTPException(
+            status_code=400,
+            detail="Rejection reason is required",
+        )
+
+    resource = get_pending_resource(db, resource_id)
+
+    resource.status = ResourceStatus.REJECTED
+    resource.rejection_reason = reason
+    resource.reviewed_by = reviewer_id
+    resource.reviewed_at = datetime.now(UTC)
+
+    return save_review(db, resource)
+
+
+def get_pending_resources(
+    db: Session,
+) -> list[Resource]:  ##admins review in upload order
+    stmt = (
+        select(Resource)
+        .where(Resource.status == ResourceStatus.PENDING)
+        .order_by(Resource.created_at.asc(), Resource.id.asc())
+    )
+
+    return list(db.scalars(stmt).all())

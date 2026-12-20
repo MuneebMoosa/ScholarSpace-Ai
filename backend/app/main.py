@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.routers.auth import router as auth_router
 from app.routers.branch import router as branch_router
 from app.routers.module import router as module_router
 from app.routers.resource import router as resource_router
@@ -18,6 +19,8 @@ app.include_router(semester_router)
 app.include_router(subject_router)
 app.include_router(module_router)
 app.include_router(resource_router)
+app.include_router(auth_router)
+
 
 @app.get("/")
 def root():
