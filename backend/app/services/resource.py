@@ -289,8 +289,14 @@ def get_resource_file(
     )
 
 
-def get_pending_resource(db: Session, resource_id: int) -> Resource:
-    resource = db.get(Resource, resource_id)
+def get_pending_resource(
+    db: Session,
+    resource_id: int,
+) -> Resource:
+
+    stmt = select(Resource).where(Resource.id == resource_id).with_for_update()
+
+    resource = db.scalars(stmt).one_or_none()
 
     if resource is None:
         raise HTTPException(
@@ -343,6 +349,7 @@ def reject_resource(
     reviewer_id: int,
     reason: str,
 ) -> Resource:
+
     reason = reason.strip()
 
     if not reason:
@@ -358,7 +365,23 @@ def reject_resource(
     resource.reviewed_by = reviewer_id
     resource.reviewed_at = datetime.now(UTC)
 
-    return save_review(db, resource)
+    resource = save_review(db, resource)
+
+    try:
+        delete_file(resource.storage_key)
+
+    except (BotoCoreError, ClientError) as exc:
+        logger.exception(
+            "Rejected resource file deletion failed: %s",
+            resource.storage_key,
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail="Resource rejected, but file deletion failed. Storage cleanup required.",
+        ) from exc
+
+    return resource
 
 
 def get_pending_resources(
