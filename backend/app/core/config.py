@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     AWS_REGION: str
     STORAGE_BUCKET: str
 
+    GEMINI_API_KEY: str = ""
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-2"
+    GEMINI_EMBEDDING_DIMENSIONS: int = 768
+    GEMINI_VISION_MODEL: str = "gemini-3.1-flash-lite"
+
     model_config = SettingsConfigDict(extra="ignore")
 
 

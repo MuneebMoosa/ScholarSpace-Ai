@@ -5,15 +5,23 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
     "boto3>=1.45.0",
+    "docling>=2.159.2",
     "email-validator>=2.4.0",
     "fastapi>=0.165.2",
     "filetype>=1.2.0",
+    "google-genai>=3.12.0",
+    "langsmith>=0.18.4",
+    "onnxruntime>=1.32.0",
+    "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.9",
     "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.4",
     "pyjwt>=2.15.1",
+    "pymupdf>=2.3",
     "python-multipart>=0.0.34",
     "sqlalchemy>=2.1.10",
+    "torch>=2.16.0",
+    "torchvision>=0.29.2",
     "uvicorn[standard]>=0.56.0",
 ]
 
@@ -23,3 +31,12 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
