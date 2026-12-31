@@ -70,3 +70,11 @@ def get_file(storage_key: str) -> bytes:
 
     with response["Body"] as body:
         return body.read()
+
+
+def download_file(storage_key: str, destination: str) -> None:
+    s3_client.download_file(
+        settings.STORAGE_BUCKET,
+        storage_key,
+        destination,
+    )

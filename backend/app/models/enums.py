@@ -17,3 +17,12 @@ class ResourceStatus(StrEnum):
 class UserRole(StrEnum):
     STUDENT = "student"
     ADMIN = "admin"
+
+
+class IngestionStatus(StrEnum):
+    QUEUED = "queued"
+    PROCESSING = "processing"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    UNSUPPORTED = "unsupported"
+    NEEDS_REVIEW = "needs_review"

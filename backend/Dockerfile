@@ -13,6 +13,14 @@ COPY pyproject.toml uv.lock ./
 
 RUN uv sync --locked --no-install-project
 
+# Install document conversion tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libreoffice-writer \
+    libreoffice-impress \
+    libreoffice-calc \
+    fonts-noto-core \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY . .
 
 EXPOSE 8000
